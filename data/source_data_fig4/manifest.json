@@ -16,7 +16,8 @@
   "actors.npz": "9238fd23baa5487e9532ef046e44b747c7f18cb17e22d2364f2b6887cf824c0f",
   "evaluations.npz": "4e9a6fcae900dc6a1ed6ab9f7481da3a70b59ba065db7d64b9edb358fd7565a8",
   "operations.json": "4cf2053b682bdae27aa92971a8903e58168a0bb7f4e45d5ca2dc5969348882c1",
-  "tuning.json": "cee6b7ed63e894eb02128e926029a00699ba7c32dac85607b072cb3c728417c2"
+  "tuning.json": "cee6b7ed63e894eb02128e926029a00699ba7c32dac85607b072cb3c728417c2",
+  "friction_crossings.npz": "94d7cd957cc494a161332d7b52d9ca59804f1174c292a06fb1eafbaddcdf814c"
  },
  "policies": [
   {

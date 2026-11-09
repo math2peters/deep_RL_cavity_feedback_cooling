@@ -8,6 +8,22 @@
       "retention": {
         "mean": 92.60000000000001,
         "bootstrap_se": 0.7666233624799078
+      },
+      "turnover_speed": {
+        "mean": 0.2,
+        "bootstrap_se": 0.005956036853479001
+      },
+      "peak_friction": {
+        "mean": 290.2598447732982,
+        "bootstrap_se": 16.156981272520717
+      },
+      "friction_0.14-0.16": {
+        "mean": 224.50700908814588,
+        "bootstrap_se": 15.54327365834875
+      },
+      "friction_0.28-0.32": {
+        "mean": 118.09129352614144,
+        "bootstrap_se": 14.30064279877696
       }
     },
     "mlp_large": {
@@ -18,6 +34,22 @@
       "retention": {
         "mean": 92.56,
         "bootstrap_se": 0.9485714899784834
+      },
+      "turnover_speed": {
+        "mean": 0.195,
+        "bootstrap_se": 0.003800575614298448
+      },
+      "peak_friction": {
+        "mean": 380.743392240036,
+        "bootstrap_se": 13.048862134012573
+      },
+      "friction_0.14-0.16": {
+        "mean": 307.7714662388799,
+        "bootstrap_se": 11.234350362620336
+      },
+      "friction_0.28-0.32": {
+        "mean": 139.7447567876099,
+        "bootstrap_se": 7.002717513524872
       }
     },
     "affine": {
@@ -28,6 +60,22 @@
       "retention": {
         "mean": 93.22,
         "bootstrap_se": 0.9112398572823732
+      },
+      "turnover_speed": {
+        "mean": 0.195,
+        "bootstrap_se": 0.002504870256121069
+      },
+      "peak_friction": {
+        "mean": 310.99383836012237,
+        "bootstrap_se": 6.634102381753778
+      },
+      "friction_0.14-0.16": {
+        "mean": 233.9579122529022,
+        "bootstrap_se": 9.988210733881626
+      },
+      "friction_0.28-0.32": {
+        "mean": 107.081164462296,
+        "bootstrap_se": 5.986075547260583
       }
     },
     "differentiator": {
@@ -38,6 +86,22 @@
       "retention": {
         "mean": 91.3,
         "bootstrap_se": 0.9174189391984449
+      },
+      "turnover_speed": {
+        "mean": 0.20500000000000002,
+        "bootstrap_se": 0.0029744747435471717
+      },
+      "peak_friction": {
+        "mean": 296.0662116460814,
+        "bootstrap_se": 1.9747876027894544
+      },
+      "friction_0.14-0.16": {
+        "mean": 190.20249132949755,
+        "bootstrap_se": 1.779494871125815
+      },
+      "friction_0.28-0.32": {
+        "mean": 127.64378147230947,
+        "bootstrap_se": 2.763758700373211
       }
     },
     "kalman": {
@@ -48,6 +112,22 @@
       "retention": {
         "mean": 88.9,
         "bootstrap_se": 0.9781706139523922
+      },
+      "turnover_speed": {
+        "mean": 0.22,
+        "bootstrap_se": 0.003819685850956862
+      },
+      "peak_friction": {
+        "mean": 286.3313642946338,
+        "bootstrap_se": 1.880647160081516
+      },
+      "friction_0.14-0.16": {
+        "mean": 183.04411583658197,
+        "bootstrap_se": 1.5284232907642936
+      },
+      "friction_0.28-0.32": {
+        "mean": 158.05104753941296,
+        "bootstrap_se": 2.7444516778944137
       }
     },
     "particle": {
@@ -58,6 +138,22 @@
       "retention": {
         "mean": 92.54,
         "bootstrap_se": 0.6671351916216085
+      },
+      "turnover_speed": {
+        "mean": 0.2,
+        "bootstrap_se": 0.003772847068196643
+      },
+      "peak_friction": {
+        "mean": 413.8979739927974,
+        "bootstrap_se": 4.044137832050661
+      },
+      "friction_0.14-0.16": {
+        "mean": 331.4741046519554,
+        "bootstrap_se": 3.981808099209541
+      },
+      "friction_0.28-0.32": {
+        "mean": 236.4159123278204,
+        "bootstrap_se": 7.857724829420305
       }
     }
   },
@@ -70,6 +166,22 @@
       "retention": {
         "mean": 82.74000000000001,
         "bootstrap_se": 1.1308617057359402
+      },
+      "turnover_speed": {
+        "mean": 0.23,
+        "bootstrap_se": 0.0032264531609803356
+      },
+      "peak_friction": {
+        "mean": 326.39514205663045,
+        "bootstrap_se": 8.436437866360771
+      },
+      "friction_0.14-0.16": {
+        "mean": 156.48102591882414,
+        "bootstrap_se": 8.370951517619872
+      },
+      "friction_0.28-0.32": {
+        "mean": 188.91576994600752,
+        "bootstrap_se": 7.258142732494013
       }
     },
     "mlp_large": {
@@ -80,6 +192,22 @@
       "retention": {
         "mean": 82.6,
         "bootstrap_se": 1.5302902456396956
+      },
+      "turnover_speed": {
+        "mean": 0.23,
+        "bootstrap_se": 0.004652888887562224
+      },
+      "peak_friction": {
+        "mean": 369.9420191679837,
+        "bootstrap_se": 8.908149906706841
+      },
+      "friction_0.14-0.16": {
+        "mean": 169.2441384634,
+        "bootstrap_se": 18.88266515987124
+      },
+      "friction_0.28-0.32": {
+        "mean": 196.29888839721679,
+        "bootstrap_se": 14.84073993660889
       }
     },
     "affine": {
@@ -90,6 +218,22 @@
       "retention": {
         "mean": 81.8,
         "bootstrap_se": 1.1466374743134815
+      },
+      "turnover_speed": {
+        "mean": 0.23,
+        "bootstrap_se": 0.002446298223847619
+      },
+      "peak_friction": {
+        "mean": 339.4341959130019,
+        "bootstrap_se": 4.437581147349436
+      },
+      "friction_0.14-0.16": {
+        "mean": 108.1390512591848,
+        "bootstrap_se": 10.479562387308352
+      },
+      "friction_0.28-0.32": {
+        "mean": 174.75044097877074,
+        "bootstrap_se": 5.4145702929773565
       }
     },
     "differentiator": {
@@ -100,6 +244,22 @@
       "retention": {
         "mean": 83.4,
         "bootstrap_se": 1.1941436262024765
+      },
+      "turnover_speed": {
+        "mean": 0.23500000000000001,
+        "bootstrap_se": 0.0023546496554689416
+      },
+      "peak_friction": {
+        "mean": 322.6853283629677,
+        "bootstrap_se": 2.0358292527379525
+      },
+      "friction_0.14-0.16": {
+        "mean": 118.09896437586839,
+        "bootstrap_se": 1.416170054663459
+      },
+      "friction_0.28-0.32": {
+        "mean": 199.21471889401383,
+        "bootstrap_se": 3.551553573580276
       }
     },
     "kalman": {
@@ -110,6 +270,22 @@
       "retention": {
         "mean": 82.7,
         "bootstrap_se": 1.1764351065825942
+      },
+      "turnover_speed": {
+        "mean": 0.24000000000000002,
+        "bootstrap_se": 0.0014999999999999903
+      },
+      "peak_friction": {
+        "mean": 343.27929514781925,
+        "bootstrap_se": 2.1979097176385465
+      },
+      "friction_0.14-0.16": {
+        "mean": 121.88609590870392,
+        "bootstrap_se": 1.2332603794190606
+      },
+      "friction_0.28-0.32": {
+        "mean": 207.8738882219469,
+        "bootstrap_se": 3.795829205105073
       }
     },
     "particle": {
@@ -120,6 +296,22 @@
       "retention": {
         "mean": 86.04,
         "bootstrap_se": 0.9449407362898479
+      },
+      "turnover_speed": {
+        "mean": 0.23,
+        "bootstrap_se": 0.0042631414473366935
+      },
+      "peak_friction": {
+        "mean": 322.8325079107472,
+        "bootstrap_se": 3.835517775200673
+      },
+      "friction_0.14-0.16": {
+        "mean": 219.40824205517723,
+        "bootstrap_se": 2.857733433567815
+      },
+      "friction_0.28-0.32": {
+        "mean": 222.6422326998277,
+        "bootstrap_se": 6.781791853499698
       }
     },
     "none": {

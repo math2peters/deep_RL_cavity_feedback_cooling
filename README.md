@@ -22,7 +22,8 @@ done
 Figures and numerical summaries go to `outputs/`. `data/source_data_fig*/` holds the source data of each figure, and
 `scripts/params.yaml` sets the paths for the other scripts. `models/` holds the two policies
 compared in Fig. 3(c,d), MLP (Sim.) and MLP (Expt.). `data/source_data_fig4/` holds the Fig. 4
-actors, per-episode results, selected parameters, operation counts and checksums.
+actors, per-episode results, selected parameters, operation counts, the trap-center crossing pairs
+behind the friction curves of Fig. 4(c), and checksums.
 
 
 ## Rerun the simulation benchmarks
@@ -33,7 +34,8 @@ python -m pytest tests -q
 python scripts/verify_sde_backend.py --episodes 5
 python scripts/compare_fig3_policies.py
 python scripts/evaluate_fig4.py --workers 8
-python scripts/reproduce_fig4.py --evaluations outputs/fig4_evaluations
+python scripts/evaluate_friction.py --workers 8
+python scripts/reproduce_fig4.py --evaluations outputs/fig4_evaluations --friction outputs/friction_evaluations/friction_crossings.npz
 for sweep in detuning photon_number; do
     python scripts/sweep_fig3.py --sweep "$sweep" --workers 8
     python scripts/sweep_fig3.py --sweep "$sweep" --workers 8 --noisy
