@@ -155,6 +155,16 @@
         "mean": 236.4159123278204,
         "bootstrap_se": 7.857724829420305
       }
+    },
+    "mlp_4x": {
+      "energy": {
+        "mean": 103.3826113189572,
+        "bootstrap_se": 5.463162882601129
+      },
+      "retention": {
+        "mean": 93.44,
+        "bootstrap_se": 0.8913226001846916
+      }
     }
   },
   "hot_delta12p5": {
@@ -322,6 +332,16 @@
       "retention": {
         "mean": 90.9,
         "bootstrap_se": 0.9020947275646832
+      }
+    },
+    "mlp_4x": {
+      "energy": {
+        "mean": 183.07881918259878,
+        "bootstrap_se": 10.45968139631178
+      },
+      "retention": {
+        "mean": 83.78,
+        "bootstrap_se": 1.1588538777602635
       }
     }
   }

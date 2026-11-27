@@ -86,7 +86,7 @@ def plot_panel(ax, datasets, param_name, training_point):
         ax.plot(
             ideal_sim[x_column_sim],
             ideal_sim["fraction_completed"],
-            label="Simulation: MLP",
+            label="Simulation: small MLP of Fig. 4",
             color=sim_color,
             markeredgecolor=sim_color,
             markerfacecolor=sim_color,
@@ -220,6 +220,9 @@ def main():
         depth = data["depth"]
         rms, ci = count_sensitivity(data)
         summary = depth_summary(data)
+        # signed mean sensitivity per lag (0 = newest count): the two policies, then the five small MLPs of Fig. 4
+        summary["mean_sensitivity"] = (data["episode_sum_kernels"].sum(axis=0)/data["episode_states"].sum()).tolist()
+        summary["fig4_small_mlp_mean_sensitivity"] = data["fig4_small_mlp_mean_kernels"].tolist()
     (output_dir / "Fig3.json").write_text(json.dumps(summary, indent=2) + "\n")
 
     apply_paper_style()
@@ -231,7 +234,8 @@ def main():
     ax_a, ax_b, ax_c, ax_d = axes.ravel()
     plot_panel(ax_a, detuning_datasets, "detuning", cfg["detuning_training_point"])
     plot_panel(ax_b, power_datasets, "photon_number", cfg["photon_training_point"])
-    ax_a.legend(loc="lower center", frameon=False, fontsize=9)
+    # one legend for (a) and (b), above the panels so it does not cover the curves
+    fig.legend(*ax_a.get_legend_handles_labels(), loc="outside upper center", ncols=2, frameon=False, columnspacing=2.5)
     # (c, d): both frozen actors on the same measured hardware histories
     action_panel(fig, ax_c, depth)
     sensitivity_panel(ax_d, rms, ci)

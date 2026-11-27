@@ -14,7 +14,8 @@ SCENARIOS = {
     "nominal": {},
     "hot_delta12p5": {"temperature_input": 800e-6, "probe_detuning_input": 2*np.pi*12.5e6},
 }
-LEARNED = ("mlp", "mlp_large", "affine")   # 16x16 MLP (deployed size), 64x64 MLP, affine actor
+# 16x16 MLP (deployed size), 64x64 MLP, affine actor, and the 16x16 MLP with the 64x64 MLP's training budget
+LEARNED = ("mlp", "mlp_large", "affine", "mlp_4x")
 FIELDS = ("seeds", "retained", "energy20", "curve_n", "curve_mean", "curve_m2")
 STEP_US, WARMUP_BINS, STEP20, FULL_STEPS = 27.3, 6, 26, 106
 
@@ -39,6 +40,17 @@ def validate_record(record, seeds):
         raise ValueError("Curve cohort differs from full-horizon survivors")
     if not np.isfinite(record["energy20"][record["retained"]]).all():
         raise ValueError("Missing energy for a retained episode")
+    if "energy_time_mean" in record:
+        means = record["energy_time_mean"]
+        retained = record["retained"]
+        if (means.shape != retained.shape or not np.isfinite(means[retained]).all()
+                or not np.isnan(means[~retained]).all()):
+            raise ValueError("Invalid full-trajectory survivor energies")
+        if retained.any():
+            curve = record["curve_mean"]
+            np.testing.assert_allclose(means[retained].mean(),
+                                       (curve[1:-1].sum() + (curve[0]+curve[-1])/2) / (len(curve)-1),
+                                       rtol=1e-10)
 
 
 def load_groups(evaluations=None):
@@ -51,6 +63,8 @@ def load_groups(evaluations=None):
             name = policy["id"]
             if evaluations is None:
                 record = {key: bundled[f"{name}/{key}"] for key in FIELDS}
+                if f"{name}/energy_time_mean" in bundled:
+                    record["energy_time_mean"] = bundled[f"{name}/energy_time_mean"]
             else:
                 with np.load(Path(evaluations) / f"{name}.npz", allow_pickle=False) as rerun:
                     if "noise_model" not in rerun:
@@ -60,7 +74,11 @@ def load_groups(evaluations=None):
                         raise ValueError("Cannot combine evaluations from different noise models")
                     rerun_version = version
                     record = {key: rerun[key] for key in FIELDS}
+                    if "energy_time_mean" in rerun:
+                        record["energy_time_mean"] = rerun["energy_time_mean"]
             validate_record(record, np.arange(info["seed_start"], info["seed_start"]+info["episodes"]))
+            if "training_seed" in policy:
+                record["training_seed"] = policy["training_seed"]
             groups[policy["scenario"]].setdefault(policy["family"], []).append(record)
     return groups
 
@@ -95,12 +113,16 @@ def cooling_curve(records):
 
 
 def compact_record(seeds, retained, energies):
-    """Per-episode survival and energy at 546 us, plus survivor curve statistics (mean, M2)."""
+    """Per-episode survival, energy at 546 us and full-trace mean, plus survivor curve moments."""
     curves = energies[retained, WARMUP_BINS:]
     n = int(retained.sum())
     mean = curves.mean(axis=0) if n else np.full(FULL_STEPS-WARMUP_BINS, np.nan)
     record = dict(seeds=np.asarray(seeds, dtype=np.int64), retained=retained, energy20=energies[:, STEP20],
                   curve_n=np.array(n), curve_mean=mean, curve_m2=((curves-mean)**2).sum(axis=0))
+    # Uniform 27.3 us sampling: trapezoidal integral / duration over all 99 intervals.
+    record["energy_time_mean"] = np.full(len(seeds), np.nan)
+    record["energy_time_mean"][retained] = (0.5 * (curves[:, 0] + curves[:, -1])
+                                             + curves[:, 1:-1].sum(axis=1)) / (curves.shape[1] - 1)
     validate_record(record, record["seeds"])
     return record
 

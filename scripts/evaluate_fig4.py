@@ -55,6 +55,7 @@ def evaluate_policy(task):
     finally:
         env.close()
     record = compact_record(seeds, np.array([e[1] for e in episodes]), np.array([e[2] for e in episodes]))
+    record["total_reward"] = np.array([e[0] for e in episodes])
     record["simulator_covariance_counts"] = np.array([d[0] for d in diagnostics])
     record["controller_covariance_counts"] = np.array([d[1] for d in diagnostics])
     np.savez_compressed(directory/f"{policy['id']}.npz", noise_model=np.array(env.noise_model), **record)

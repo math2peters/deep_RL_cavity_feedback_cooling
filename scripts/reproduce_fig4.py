@@ -23,33 +23,15 @@ FAMILIES = [("mlp", "Small MLP", "#0072B2"), ("mlp_large", "Large MLP", "#332288
 NO_FEEDBACK = ("none", "No feedback", "#7f7f7f")
 SHORT = {"mlp": "Small\nMLP", "mlp_large": "Large\nMLP", "affine": "Affine\nactor", "differentiator": "Differ-\nentiator",
          "kalman": "Kalman\nfilter", "particle": "Particle\nfilter"}
-FIGURE_POINTS = [("nominal", "Medium NL: 25 MHz", 440), ("hot_delta12p5", "High NL: 12.5 MHz", 800)]   # prepared at µK
+FIGURE_POINTS = [("nominal", "25 MHz", 440), ("hot_delta12p5", "12.5 MHz", 800)]   # detuning, prepared at µK
 CURVE_SCENARIO = "hot_delta12p5"
 METRICS = {"energy": "Energy at 546 µs,\nsurviving atoms (µK)", "retention": "Survival (%)"}
-BREAKS = {"energy": (80, 260, [100, 150, 200, 250])}
-STUB = 0.25
 BANDS = ((0.14, 0.16), (0.28, 0.32))   # speed bands (m/s) of the friction averages
 MASS, KB, H, TRAP_DEPTH_HZ = 2.21e-25, 1.380649e-23, 6.62607015e-34, 36e6   # as in src/rl_env/environment.py
 
 
-def broken_axis(ax, metric):
-    low, high, ticks = BREAKS[metric]
-    stub = STUB * (high - low)
-    forward = lambda y: np.where(y < low, np.asarray(y) * stub / low, stub + np.asarray(y) - low)
-    inverse = lambda v: np.where(v < stub, np.asarray(v) * low / stub, np.asarray(v) - stub + low)
-    ax.set_yscale("function", functions=(forward, inverse))
-    ax.set_ylim(0, high)
-    ax.set_yticks([0] + ticks)
-    # white band across the bars and a double slash on the spine mark the break
-    band = (0.3 * low, 0.7 * low)
-    ax.axhspan(*band, color="white", zorder=3, lw=0)
-    for y in band:
-        ax.plot([0], [y], transform=ax.get_yaxis_transform(), marker=[(-1, -0.5), (1, 0.5)], ms=6,
-                mew=0.8, color="k", clip_on=False, zorder=4)
-
-
 def energy_panel(ax, data):
-    """(a) energy of surviving atoms at 546 us: medium NL as hatched bars, high NL as solid bars."""
+    """(a) energy of surviving atoms at 546 us: 25 MHz as hatched bars, 12.5 MHz as solid bars."""
     width = 0.38
     for i, (family, _, colour) in enumerate(FAMILIES):
         for j, (scenario, *_rest) in enumerate(FIGURE_POINTS):
@@ -57,11 +39,10 @@ def energy_panel(ax, data):
             style = {"facecolor": colour} if j else {"facecolor": "white", "hatch": "////"}
             ax.bar(i + (j-0.5)*width, mean, width*0.86, yerr=err, edgecolor=colour, linewidth=0.9, zorder=2, **style,
                    error_kw={"elinewidth": 0.6, "capsize": 1.2, "capthick": 0.6, "zorder": 2})
-    broken_axis(ax, "energy")
+    ax.set_ylim(0, 260)
     ax.set_xticks(range(len(FAMILIES)), [SHORT[f] for f, _, _ in FAMILIES])
     ax.tick_params(axis="x", length=0)
     ax.set_ylabel(METRICS["energy"])
-    ax.set_title("Prepared at 440 µK (25 MHz) and 800 µK (12.5 MHz)", fontsize=TICK_SIZE, pad=14)
 
 
 def friction_panel(ax, crossings, temperatures):
@@ -159,7 +140,7 @@ def render(data, crossings, temperatures, output):
         add_panel_label(ax, f"({label})")
     handles = [(Patch(facecolor="white", edgecolor="0.3", hatch="////"), Line2D([], [], color="0.3", lw=1.2, ls=(0, (3.0, 1.6)))),
                (Patch(facecolor="0.3", edgecolor="0.3"), Line2D([], [], color="0.3", lw=1.2))]
-    fig.legend(handles, [p[1] for p in FIGURE_POINTS], handler_map={tuple: HandlerTuple(ndivide=None, pad=0.8)},
+    fig.legend(handles, [f"{p[1]}, {p[2]} µK" for p in FIGURE_POINTS], handler_map={tuple: HandlerTuple(ndivide=None, pad=0.8)},
                loc="outside upper center", ncols=2, frameon=False, handlelength=3.2, columnspacing=2.5)
     fig.canvas.draw()
     check_lettering(fig)

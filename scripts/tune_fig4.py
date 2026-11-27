@@ -48,14 +48,14 @@ COARSE_LOG2, LEADERS, PERTURBATIONS, WIDTHS, FINALISTS = 8, 16, 4, (0.06, 0.03, 
 CHUNK = 8
 
 
-def decode(u, kind, scenario):
+def decode(u, kind, scenario, kalman_min_hz=4000.):
     u = [float(x) for x in u]
     if kind == "differentiator":
         sign = 1.0 if u[2] >= 0.5 else -1.0
         return {"depth": 0.3 + 0.7*u[0], "gain": sign*0.05*160**u[1],
                 "filter_time": 1e-6*10**(2.5*u[3])}
     if kind == "kalman":
-        return {"scenario": scenario, "frequency_hz": 4000 + 12000*u[0], "process_noise": 10**(-4 + 5.3*u[1]),
+        return {"scenario": scenario, "frequency_hz": kalman_min_hz + (16000. - kalman_min_hz)*u[0], "process_noise": 10**(-4 + 5.3*u[1]),
                 "phase": 2*np.pi*u[2], "gain": 0.02 + 0.68*u[3], "depth": 0.3 + 0.7*u[4],
                 "amplitude_floor": 10**(-4 + 4*u[5])}
     return {"scenario": scenario, "particles": 512, "substeps": 64, "filter_seed": 41026,
@@ -78,11 +78,11 @@ def run_chunk(task):
         env.close()
 
 
-def stage(pool, kind, scenario, units, seed_start, episodes, path):
+def stage(pool, kind, scenario, units, seed_start, episodes, path, kalman_min_hz=4000.):
     if path.exists():   # resume: reuse a completed stage with the same candidates, episodes and model
         records = [json.loads(line) for line in path.read_text().splitlines()]
         expected = [{"noise_model": MODEL_VERSION, "unit": [float(x) for x in u],
-                     "parameters": json.loads(json.dumps(decode(u, kind, scenario))),
+                     "parameters": json.loads(json.dumps(decode(u, kind, scenario, kalman_min_hz))),
                      "seed_start": seed_start, "episodes": episodes} for u in units]
         if len(records) == len(units) and all({key: r.get(key) for key in e} == e and len(r.get("rewards", ())) == episodes
                                              for r, e in zip(records, expected)):
@@ -90,27 +90,27 @@ def stage(pool, kind, scenario, units, seed_start, episodes, path):
     seeds = list(range(seed_start, seed_start + episodes))
     tasks, owners = [], []
     for i, u in enumerate(units):
-        parameters = decode(u, kind, scenario)
+        parameters = decode(u, kind, scenario, kalman_min_hz)
         for j in range(0, episodes, CHUNK):
             tasks.append((kind, scenario, parameters, seeds[j:j+CHUNK]))
             owners.append(i)
     rewards = [[] for _ in units]
     for i, chunk in zip(owners, pool.map(run_chunk, tasks)):
         rewards[i].extend(chunk)
-    records = [{"noise_model": MODEL_VERSION, "unit": [float(x) for x in u], "parameters": decode(u, kind, scenario), "seed_start": seed_start,
+    records = [{"noise_model": MODEL_VERSION, "unit": [float(x) for x in u], "parameters": decode(u, kind, scenario, kalman_min_hz), "seed_start": seed_start,
                 "episodes": episodes, "reward": float(np.mean(r)), "rewards": [float(x) for x in r]}
                for u, r in zip(units, rewards)]
     path.write_text("".join(json.dumps(r) + "\n" for r in records))
     return records
 
 
-def tune(pool, kind, scenario, out, replicate=0):
+def tune(pool, kind, scenario, out, replicate=0, kalman_min_hz=4000.):
     from scipy.stats import qmc
     out.mkdir(parents=True, exist_ok=True)
     dimension = DIMENSIONS[kind]
     units = qmc.Sobol(dimension, scramble=True, seed=83126 + replicate).random_base2(COARSE_LOG2)
     started = time.time()
-    coarse = stage(pool, kind, scenario, units, *STAGES[0][1:], out/"coarse.jsonl")
+    coarse = stage(pool, kind, scenario, units, *STAGES[0][1:], out/"coarse.jsonl", kalman_min_hz)
     rng = np.random.default_rng(93126 + replicate)
     fine = []
     for round_, width in enumerate(WIDTHS, 1):
@@ -123,9 +123,9 @@ def tune(pool, kind, scenario, out, replicate=0):
                 if kind in PHASE_DIMENSION:
                     u[PHASE_DIMENSION[kind]] %= 1
                 candidates.append(np.clip(u, 0, 1))
-        fine += stage(pool, kind, scenario, candidates, *STAGES[1][1:], out/f"refined{round_}.jsonl")
+        fine += stage(pool, kind, scenario, candidates, *STAGES[1][1:], out/f"refined{round_}.jsonl", kalman_min_hz)
     finalists = [np.array(r["unit"]) for r in sorted(fine, key=lambda r: -r["reward"])[:FINALISTS]]
-    validation = stage(pool, kind, scenario, finalists, *STAGES[2][1:], out/"validation.jsonl")
+    validation = stage(pool, kind, scenario, finalists, *STAGES[2][1:], out/"validation.jsonl", kalman_min_hz)
     best = max(validation, key=lambda r: r["reward"])
     summary = {"kind": kind, "scenario": scenario, "replicate": replicate, "selected": best,
                "best_refined_by_round": [max(r["reward"] for r in fine[:LEADERS*(1 + PERTURBATIONS*k)])

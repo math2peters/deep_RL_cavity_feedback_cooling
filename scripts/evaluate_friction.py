@@ -20,7 +20,7 @@ import numpy as np
 from src.evaluation.fig4 import LEARNED, SCENARIOS, load_controller, selected_policies
 from src.evaluation.friction import crossing_pairs
 
-FAMILIES = (*LEARNED, "differentiator", "kalman", "particle")
+FAMILIES = ("mlp", "mlp_large", "affine", "differentiator", "kalman", "particle")   # the controllers of Fig. 4
 SEED_BASE = 7_000_000   # the k-th temperature uses seeds from SEED_BASE + 100000 k
 
 

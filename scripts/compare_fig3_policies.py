@@ -6,15 +6,20 @@ training episodes and the fixed-policy episodes, keeping actions 22-99 of each, 
 moving averages of the count have initialized. For every history the script records both
 actors' trap depths and the derivative of each depth with respect to the normalized count
 0-6 bins in the past, including its effect on the two moving averages; the command history
-is held fixed. Writes data/source_data_fig3/policy_comparison.npz, plotted by reproduce_fig3.py.
+is held fixed. The signed sums of these derivatives are stored as well, together with the mean
+derivatives of the five small MLPs of Fig. 4 (25 MHz, 440 uK) on the same histories.
+Writes data/source_data_fig3/policy_comparison.npz, plotted by reproduce_fig3.py.
 """
 from pathlib import Path
+import sys
 
 import numpy as np
 from stable_baselines3 import SAC
 import torch
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from src.evaluation.fig4 import FrozenActor, selected_policies
 DATA = ROOT/"data/source_data_fig3"
 FIRST_ACTION, LAST_ACTION, FRAMES = 22, 100, 7
 FAST, SLOW = .935, .99   # decay per bin of the fast and slow count averages (CavityCoolingEnv)
@@ -62,9 +67,16 @@ if __name__ == "__main__":
         depth, gradient = depth_and_gradient(model, inputs)
         depths.append(depth)
         sensitivities.append(count_sensitivity(gradient))
-    sums = np.zeros((len(steps), 2, FRAMES))
+    sums, signed = np.zeros((len(steps), 2, FRAMES)), np.zeros((len(steps), 2, FRAMES))
     np.add.at(sums, episode, np.stack(sensitivities, axis=1)**2)
+    np.add.at(signed, episode, np.stack(sensitivities, axis=1))
+    fig4_means = []
+    for policy in selected_policies(scenario="nominal", families=["mlp"]):
+        x = torch.tensor(inputs, requires_grad=True)
+        depth = ((FrozenActor(policy["id"]).model(x)+1)/2)**2
+        fig4_means.append(count_sensitivity(torch.autograd.grad(depth.sum(), x)[0].numpy()).mean(axis=0))
     np.savez_compressed(DATA/"policy_comparison.npz", depth=np.column_stack(depths),
                         episode_states=np.bincount(episode, minlength=len(steps)),
-                        episode_sum_squared_kernels=sums, episode_cohort=cohort)
+                        episode_sum_squared_kernels=sums, episode_sum_kernels=signed,
+                        fig4_small_mlp_mean_kernels=np.array(fig4_means), episode_cohort=cohort)
     print(f"Saved {DATA/'policy_comparison.npz'}: {len(inputs)} histories from {len(steps)} episodes")

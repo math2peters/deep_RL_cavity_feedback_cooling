@@ -25,6 +25,9 @@ compared in Fig. 3(c,d), MLP (Sim.) and MLP (Expt.). `data/source_data_fig4/` ho
 actors, per-episode results, selected parameters, operation counts, the trap-center crossing pairs
 behind the friction curves of Fig. 4(c), and checksums.
 
+`python scripts/analyze_fig4_energy.py` writes the paired energy differences between the Fig. 4
+controllers to `outputs/Fig4_energy_comparisons.json`. `python scripts/reproduce_reward_noise.py`
+summarizes the shot-noise test of the small MLP from `data/source_data_reward_noise/`.
 
 ## Rerun the simulation benchmarks
 
@@ -41,5 +44,8 @@ for sweep in detuning photon_number; do
     python scripts/sweep_fig3.py --sweep "$sweep" --workers 8 --noisy
 done
 python scripts/reproduce_fig3.py --simulation outputs/fig3_sweeps
+python scripts/evaluate_reward_noise.py --workers 8
+python scripts/reproduce_reward_noise.py --data outputs/reward_noise/reward_noise.npz
+python scripts/check_kalman_range.py --workers 8      # Kalman search with a 1-16 kHz frequency range
 ```
 

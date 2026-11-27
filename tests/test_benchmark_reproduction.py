@@ -10,7 +10,7 @@ from src.rl_env.noise_covariance import MODEL_VERSION
 
 
 def test_bundled_records_cover_every_controller():
-    expected = {"mlp": 5, "mlp_large": 5, "affine": 5, "differentiator": 1, "kalman": 1, "particle": 5}
+    expected = {"mlp": 5, "mlp_large": 5, "affine": 5, "differentiator": 1, "kalman": 1, "particle": 5, "mlp_4x": 5}
     for scenario, families in load_groups().items():
         counts = {family: len(records) for family, records in families.items()}
         assert counts == (expected | {"none": 1} if scenario == "hot_delta12p5" else expected)

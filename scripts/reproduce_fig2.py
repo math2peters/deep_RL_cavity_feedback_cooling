@@ -1,3 +1,4 @@
+import json
 import os
 from pathlib import Path
 import numpy as np
@@ -230,7 +231,10 @@ def process_folder_for_figure(folder_path, threshold, filter_step, target_step, 
         "avg_temp": avg_temp,
         "sem_temp": sem_temp, # Will be None
         "count": len(valid_counts_traces),
-        "avg_ecm": avg_ecm # Add avg_ecm to the returned dictionary
+        "avg_ecm": avg_ecm, # Add avg_ecm to the returned dictionary
+        # per-run transmission of the same runs, for the spectrum of panel (d)
+        "transmission": aligned_counts / np.array(valid_ecm_list)[:, None],
+        "dt_s": np.mean(step_durations_ns) * 1e-9,
     }
 
 # --- Helper function to load single trace data --- 
@@ -304,20 +308,21 @@ def plot_figure(data_with_feedback, data_without_feedback, example_files, output
         'action': 'MLP (Expt.) Action (Trap Depth)'
     }
 
-    fig = plt.figure(figsize=(TEXT_WIDTH_IN, 5.0), layout='constrained')
-    fig.get_layout_engine().set(h_pad=0.04, w_pad=0.04, hspace=0.04, wspace=0.06)
+    fig = plt.figure(figsize=(TEXT_WIDTH_IN, 4.6), layout='constrained')
+    fig.get_layout_engine().set(h_pad=0.03, w_pad=0.02, hspace=0.03, wspace=0.02)
 
     # Use GridSpec similar to example, 2 rows, 2 columns. Panel (a) spans top row.
-    gs = gridspec.GridSpec(2, 2, figure=fig) 
+    gs = gridspec.GridSpec(2, 3, figure=fig, height_ratios=[0.8, 1.0])
     
     ax_a = fig.add_subplot(gs[0, :]) # Panel (a) spans the top row (index 0, all columns)
     ax_b = fig.add_subplot(gs[1, 0]) # Panel (b) is bottom-left (index 1, col 0)
-    ax_c = fig.add_subplot(gs[1, 1]) # Panel (c) is bottom-right (index 1, col 1)
+    ax_c = fig.add_subplot(gs[1, 1]) # Panel (c) is bottom-centre (index 1, col 1)
+    ax_d = fig.add_subplot(gs[1, 2]) # Panel (d) is bottom-right (index 1, col 2)
 
-    subplot_labels = ['(a)', '(b)', '(c)'] # Labels for panels
+    subplot_labels = ['(a)', '(b)', '(c)', '(d)'] # Labels for panels
 
 
-    add_panel_label(ax_a, subplot_labels[0], dx=-36)
+    add_panel_label(ax_a, subplot_labels[0], dx=-22).set_in_layout(False)
     max_time_a = 0
     
     # Create secondary axis for action data
@@ -417,7 +422,7 @@ def plot_figure(data_with_feedback, data_without_feedback, example_files, output
 
     # --- Panel (b): Average Photon Counts ---
     # Manually position (b) label aligned with (a)
-    add_panel_label(ax_b, subplot_labels[1], dx=-36)
+    add_panel_label(ax_b, subplot_labels[1], dx=-22).set_in_layout(False)
     
     time_w_avg = data_with_feedback['time_us'] / 1000.0
     avg_c_w = data_with_feedback['avg_counts']
@@ -461,9 +466,9 @@ def plot_figure(data_with_feedback, data_without_feedback, example_files, output
     ax_b_top = ax_b.secondary_xaxis('top', functions=(ms_to_periods, periods_to_ms))
     ax_b_top.set_xlabel('Oscillation Periods')
     # Set ticks every 2.5 oscillation periods
-    period_values = [0, 2.5, 5.0, 7.5, 10.0, 12.5, 15.0, 17.5]
+    period_values = [0, 5, 10, 15]   # three panels share the row
     ax_b_top.set_xticks(period_values)
-    ax_b_top.set_xticklabels([f'{p:.1f}' for p in period_values])
+    ax_b_top.set_xticklabels([f'{p:d}' for p in period_values])
 
     # --- Calculate and Plot Shot Noise Boundaries for Panel (b) --- 
     avg_ecm_w = data_with_feedback.get('avg_ecm') # Get avg ECM for feedback
@@ -487,10 +492,9 @@ def plot_figure(data_with_feedback, data_without_feedback, example_files, output
             print(f"Panel (b) Feedback Avg Last 7 Counts: {avg_last_7_c:.2f}, Shot Noise: ±{shot_noise_c:.2f}")
             
     # Add legend to panel (b) AFTER all plotting elements are added
-    ax_b.legend(loc='upper right') 
 
     # --- Panel (c): Average Z-Energy (Temperature) ---
-    add_panel_label(ax_c, subplot_labels[2], dx=-36)
+    add_panel_label(ax_c, subplot_labels[2], dx=-22).set_in_layout(False)
     
     temp_mapping_func_from_data = data_with_feedback.get('temp_mapping_func') 
     fit_label_c = None # To store the fit label with tau
@@ -554,11 +558,10 @@ def plot_figure(data_with_feedback, data_without_feedback, example_files, output
         ax_c_top = ax_c.secondary_xaxis('top', functions=(ms_to_periods, periods_to_ms))
         ax_c_top.set_xlabel('Oscillation Periods')
         # Set ticks every 2.5 oscillation periods
-        period_values = [0, 2.5, 5.0, 7.5, 10.0, 12.5, 15.0, 17.5]
+        period_values = [0, 5, 10, 15]   # three panels share the row
         ax_c_top.set_xticks(period_values)
-        ax_c_top.set_xticklabels([f'{p:.1f}' for p in period_values])
+        ax_c_top.set_xticklabels([f'{p:d}' for p in period_values])
         
-        ax_c.legend(loc='upper right')
 
     else:
         ax_c.text(0.5, 0.5, 'Avg Temp data not available', 
@@ -572,9 +575,9 @@ def plot_figure(data_with_feedback, data_without_feedback, example_files, output
         ax_c_top = ax_c.secondary_xaxis('top', functions=(ms_to_periods, periods_to_ms))
         ax_c_top.set_xlabel('Oscillation Periods')
         # Set ticks every 2.5 oscillation periods
-        period_values = [0, 2.5, 5.0, 7.5, 10.0, 12.5, 15.0, 17.5]
+        period_values = [0, 5, 10, 15]   # three panels share the row
         ax_c_top.set_xticks(period_values)
-        ax_c_top.set_xticklabels([f'{p:.1f}' for p in period_values])
+        ax_c_top.set_xticklabels([f'{p:d}' for p in period_values])
 
     max_time_bc = 0
     if 'time_us' in data_with_feedback and len(data_with_feedback['time_us']) > 0 : 
@@ -593,8 +596,41 @@ def plot_figure(data_with_feedback, data_without_feedback, example_files, output
         ax_c.set_xlim(0, final_max_time)
 
     # Update legends after adding shot noise lines
-    ax_b.legend(loc='upper right')
-    ax_c.legend(loc='upper right')
+    # Direct labels in place of legends: the three narrow panels share these colours.
+    for axis, height in ((ax_b, 0.42), (ax_c, 0.30)):
+        axis.text(0.97, 0.93, labels['avg_without'], color=colors['avg_without'], transform=axis.transAxes,
+                  ha='right', va='top', fontsize=TICK_SIZE)
+        axis.text(0.97, height, labels['avg_with'], color=colors['avg_with'], transform=axis.transAxes,
+                  ha='right', va='bottom', fontsize=TICK_SIZE)
+
+    # --- Panel (d): transmission spectrum of the same runs, computed as in Fig. 1(c) ---
+    add_panel_label(ax_d, subplot_labels[3], dx=-22).set_in_layout(False)
+    spectrum = {}
+    for key, data, marker in (('avg_without', data_without_feedback, 's-'), ('avg_with', data_with_feedback, 'o-')):
+        power = np.abs(np.fft.fft(data['transmission'], axis=1)) ** 2
+        frequency_khz = np.fft.fftfreq(power.shape[1], data['dt_s']) / 1e3
+        positive = slice(1, power.shape[1] // 2)   # skip the DC component
+        ax_d.errorbar(frequency_khz[positive], power.mean(axis=0)[positive], yerr=sem(power, axis=0)[positive],
+                      fmt=marker, color=colors[key], markersize=2.5, linewidth=0.8, elinewidth=0.5, capsize=1)
+        f = frequency_khz[positive]
+        band, background = (f > 9) & (f < 13), f > 14.5
+        ratio = lambda p: p.mean(axis=0)[positive][band].mean() / p.mean(axis=0)[positive][background].mean()
+        rng = np.random.default_rng(3)
+        draws = [ratio(power[rng.integers(len(power), size=len(power))]) for _ in range(500)]
+        spectrum[key] = {"runs": len(power), "band_over_background": float(ratio(power)),
+                         "bootstrap_se": float(np.std(draws, ddof=1)),
+                         "peak_khz": float(f[band][power.mean(axis=0)[positive][band].argmax()])}
+        print(f"Panel (d) {labels[key]}: {len(power)} runs, 9-13 kHz power over >14.5 kHz power "
+              f"{spectrum[key]['band_over_background']:.2f} +/- {spectrum[key]['bootstrap_se']:.2f}, "
+              f"peak at {spectrum[key]['peak_khz']:.1f} kHz")
+    ax_d.set_xlabel("Frequency (kHz)")
+    ax_d.set_ylabel("PSD")
+    ax_d.set_xlim(0, frequency_khz[positive][-1])
+    ax_d.set_xticks([0, 5, 10, 15])
+    ax_d.set_ylim(bottom=0)
+    ax_d.grid(True)
+    with open(os.path.splitext(output_filename)[0] + '.json', 'w', encoding='utf-8') as handle:
+        json.dump({"spectrum": spectrum}, handle, indent=2)
 
 
     check_lettering(fig)
